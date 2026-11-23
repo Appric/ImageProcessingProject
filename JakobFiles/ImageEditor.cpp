@@ -1,6 +1,7 @@
 #include <vector>
 #include <iostream>
 #include <fstream>
+#include <cstdlib>
 using namespace std;
 
 void grayscale(vector<int> &originalPixels)
@@ -28,7 +29,7 @@ void invert(vector<int> &originalPixels)
     }
 }
 
-void blur(vector<int> &originalPixels) // doesn't work
+void blur(vector<int> &originalPixels)
 {
     int blurSize = 200;
     for (int i = 0; i < originalPixels.size(); i += blurSize)
@@ -76,6 +77,14 @@ void blur(vector<int> &originalPixels) // doesn't work
     }
 }
 
+void noise(vector<int> &originalPixels)
+{
+    for (int i = 0; i < originalPixels.size(); i++)
+    {
+        originalPixels[i] = (originalPixels[i] - (rand() % 100)) % 255;
+    }
+}
+
 int main()
 {
 
@@ -109,9 +118,10 @@ int main()
     image << "P3\n" << height << " " << width << "\n255\n";
 
 
-    blur(originalPixels);
+    //blur(originalPixels);
     //invert(originalPixels);
     //grayscale(originalPixels);
+    noise(originalPixels);
 
     for(int i = 0; i < originalPixels.size(); i += 3)
     {
