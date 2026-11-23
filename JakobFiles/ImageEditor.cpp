@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <string>
 #include <algorithm>
+#include <cmath>
 
 using namespace std;
 
@@ -32,13 +33,19 @@ void invert(vector<int> &originalPixels)
     }
 }
 
-void blur(vector<int> &originalPixels, int height, int width)
+void blur(vector<int> &originalPixels, int height, int width, bool smooth, int strength = 1)
 {
+    // Variables
     int rAvg, gAvg, bAvg, pixelsChecked;
-    int curX, curY, newX, newY, pos;
+    int curX, curY, newX, newY, pos, weight;
 
-    vector<int> pixelsCopy = originalPixels;
+    vector<int> pixelsCopy = originalPixels; // Creates a copy of the pixels so not to overwrite values it will need to check later
 
+    // Checks for negative strength input
+    if(strength < 0)
+        strength = 0;
+
+    // Loops through all the pixels
     for (int i = 0; i < originalPixels.size(); i += 3)
     {
         rAvg = 0;
@@ -49,29 +56,40 @@ void blur(vector<int> &originalPixels, int height, int width)
         curY = (i / 3) / width;
         curX = (i / 3) - curY * width;
 
-        for(int y = -1; y <= 1; y++) // Calculate the averages of an area of pixels (3x3)
+        for(int y = -strength; y <= strength; y++) // Calculate the averages of an area of pixels (the size is determined by strength)
         {
             newY = curY + y;
             if(newY >= 0 && newY < height)
             {
-                for(int x = -1; x <= 1; x++)
+                for(int x = -strength; x <= strength; x++)
                 {
                     newX = curX + x;
                     if(newX >= 0 && newX < width)
                     {
+                        // Calculate where in the vector to check
                         pos = (newY * width + newX) * 3;
-                        rAvg += pixelsCopy[pos];
-                        gAvg += pixelsCopy[pos + 1];
-                        bAvg += pixelsCopy[pos + 2];
-                        pixelsChecked++;
+
+                        // Check if performing a smooth blur
+                        if(smooth)
+                            weight = ((strength * 2) - (abs(x) + abs(y))) + 1;
+                        else
+                            weight = 1;
+
+                        // Add to the averages, more with weight
+                        rAvg += pixelsCopy[pos] * weight;
+                        gAvg += pixelsCopy[pos + 1] * weight;
+                        bAvg += pixelsCopy[pos + 2] * weight;
+                        pixelsChecked += weight;
                     }
                 }
             }
         }
-        rAvg = rAvg / pixelsChecked;
-        gAvg = gAvg / pixelsChecked;
-        bAvg = bAvg / pixelsChecked;
+        // Calculate the averages
+        rAvg /= pixelsChecked;
+        gAvg /= pixelsChecked;
+        bAvg /= pixelsChecked;
 
+        // Set the pixel's rgb values
         originalPixels[i] = rAvg;
         originalPixels[i + 1] = gAvg;
         originalPixels[i + 2] = bAvg;
@@ -120,7 +138,7 @@ int main()
     }
     inputImage.close();
 
-    if(originalPixels.size() % 3 != 0 && originalPixels.size() != width * height * 3)
+    if(originalPixels.size() % 3 != 0 || originalPixels.size() != width * height * 3)
     {
         cerr << "malformed pixel size \n";
         return 1;
@@ -131,8 +149,7 @@ int main()
 
     image << "P3\n" << width << " " << height << "\n255\n";
 
-
-    blur(originalPixels, height, width);
+    blur(originalPixels, height, width, true, 30);
     //invert(originalPixels);
     //grayscale(originalPixels);
     //noise(originalPixels);
