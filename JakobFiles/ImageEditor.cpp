@@ -30,13 +30,14 @@ void invert(vector<int> &originalPixels)
 
 void blur(vector<int> &originalPixels) // doesn't work
 {
-    for (int i = 0; i < originalPixels.size(); i += 12)
+    int blurSize = 200;
+    for (int i = 0; i < originalPixels.size(); i += blurSize)
     {
         int rAvg = 0;
         int gAvg = 0;
         int bAvg = 0;
 
-        for(int x = 0; x < 12; x++)
+        for(int x = 0; x < blurSize; x++) // Calculate the averages
         {
             if(x % 3 == 0)
             {
@@ -49,6 +50,25 @@ void blur(vector<int> &originalPixels) // doesn't work
             if(x % 3 == 2)
             {
                 bAvg += originalPixels[i + x];
+            }
+        }
+        rAvg = rAvg / (blurSize / 3);
+        gAvg = gAvg / (blurSize / 3);
+        bAvg = bAvg / (blurSize / 3);
+
+        for(int x = 0; x < blurSize; x++)
+        {
+            if(x % 3 == 0)
+            {
+                originalPixels[i + x] = rAvg;
+            }
+            if(x % 3 == 1)
+            {
+                originalPixels[i + x] = gAvg;
+            }
+            if(x % 3 == 2)
+            {
+                originalPixels[i + x] = bAvg;
             }
         }
         
@@ -84,13 +104,14 @@ int main()
     inputImage.close();
 
 
-    ofstream image("dsuOutput.ppm");
+    ofstream image("blurTest.ppm");
 
     image << "P3\n" << height << " " << width << "\n255\n";
 
 
-    grayscale(originalPixels);
-    invert(originalPixels);
+    blur(originalPixels);
+    //invert(originalPixels);
+    //grayscale(originalPixels);
 
     for(int i = 0; i < originalPixels.size(); i += 3)
     {
