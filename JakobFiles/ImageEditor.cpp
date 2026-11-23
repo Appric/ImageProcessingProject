@@ -31,7 +31,7 @@ void invert(vector<int> &originalPixels)
 
 void blur(vector<int> &originalPixels)
 {
-    int blurSize = 200;
+    int blurSize = 201;
     for (int i = 0; i < originalPixels.size(); i += blurSize)
     {
         int rAvg = 0;
@@ -81,28 +81,29 @@ void noise(vector<int> &originalPixels)
 {
     for (int i = 0; i < originalPixels.size(); i++)
     {
-        originalPixels[i] = (originalPixels[i] - (rand() % 100)) % 255;
+        originalPixels[i] = max(originalPixels[i] - (rand() % 100), 0);
     }
 }
 
 int main()
 {
-
     ifstream inputImage("dsuPPM.ppm");
     if(!inputImage)
     {
         cout << "could not open \n";
         return 1;
     }
-    inputImage.ignore(); inputImage.ignore(); inputImage.ignore();
+
     int height;
     int width;
     int colorSize;
-    inputImage >> height;
+    string buffer;
+    inputImage >> buffer;
     inputImage >> width;
+    inputImage >> height;
     inputImage >> colorSize;
     
-    cout<< height  << "\n" << width << "\n" << colorSize << "\n";
+    cout<< width  << "\n" << height << "\n" << colorSize << "\n";
 
     vector<int> originalPixels;
     int newPixel;
@@ -115,13 +116,13 @@ int main()
 
     ofstream image("blurTest.ppm");
 
-    image << "P3\n" << height << " " << width << "\n255\n";
+    image << "P3\n" << width << " " << height << "\n255\n";
 
 
-    //blur(originalPixels);
+    blur(originalPixels);
     //invert(originalPixels);
     //grayscale(originalPixels);
-    noise(originalPixels);
+    //noise(originalPixels);
 
     for(int i = 0; i < originalPixels.size(); i += 3)
     {
