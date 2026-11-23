@@ -2,6 +2,9 @@
 #include <iostream>
 #include <fstream>
 #include <cstdlib>
+#include <string>
+#include <algorithm>
+
 using namespace std;
 
 void grayscale(vector<int> &originalPixels)
@@ -29,51 +32,49 @@ void invert(vector<int> &originalPixels)
     }
 }
 
-void blur(vector<int> &originalPixels)
+void blur(vector<int> &originalPixels, int height, int width)
 {
-    int blurSize = 201;
-    for (int i = 0; i < originalPixels.size(); i += blurSize)
+    int rAvg, gAvg, bAvg, pixelsChecked;
+    int curX, curY, newX, newY, pos;
+
+    vector<int> pixelsCopy = originalPixels;
+
+    for (int i = 0; i < originalPixels.size(); i += 3)
     {
-        int rAvg = 0;
-        int gAvg = 0;
-        int bAvg = 0;
+        rAvg = 0;
+        gAvg = 0;
+        bAvg = 0;
+        pixelsChecked = 0;
 
-        for(int x = 0; x < blurSize; x++) // Calculate the averages
+        curY = (i / 3) / width;
+        curX = (i / 3) - curY * width;
+
+        for(int y = -1; y <= 1; y++) // Calculate the averages of an area of pixels (3x3)
         {
-            if(x % 3 == 0)
+            newY = curY + y;
+            if(newY >= 0 && newY < height)
             {
-                rAvg += originalPixels[i + x];
-            }
-            if(x % 3 == 1)
-            {
-                gAvg += originalPixels[i + x];
-            }
-            if(x % 3 == 2)
-            {
-                bAvg += originalPixels[i + x];
+                for(int x = -1; x <= 1; x++)
+                {
+                    newX = curX + x;
+                    if(newX >= 0 && newX < width)
+                    {
+                        pos = (newY * width + newX) * 3;
+                        rAvg += pixelsCopy[pos];
+                        gAvg += pixelsCopy[pos + 1];
+                        bAvg += pixelsCopy[pos + 2];
+                        pixelsChecked++;
+                    }
+                }
             }
         }
-        rAvg = rAvg / (blurSize / 3);
-        gAvg = gAvg / (blurSize / 3);
-        bAvg = bAvg / (blurSize / 3);
+        rAvg = rAvg / pixelsChecked;
+        gAvg = gAvg / pixelsChecked;
+        bAvg = bAvg / pixelsChecked;
 
-        for(int x = 0; x < blurSize; x++)
-        {
-            if(x % 3 == 0)
-            {
-                originalPixels[i + x] = rAvg;
-            }
-            if(x % 3 == 1)
-            {
-                originalPixels[i + x] = gAvg;
-            }
-            if(x % 3 == 2)
-            {
-                originalPixels[i + x] = bAvg;
-            }
-        }
-        
-        
+        originalPixels[i] = rAvg;
+        originalPixels[i + 1] = gAvg;
+        originalPixels[i + 2] = bAvg;
     }
 }
 
@@ -90,15 +91,21 @@ int main()
     ifstream inputImage("dsuPPM.ppm");
     if(!inputImage)
     {
-        cout << "could not open \n";
+        cerr << "could not open \n";
+        return 1;
+    }
+
+    string buffer;
+    inputImage >> buffer;
+    if(buffer != "P3")
+    {
+        cerr << "missing P3 header, or not an ASCII PPM \n";
         return 1;
     }
 
     int height;
     int width;
     int colorSize;
-    string buffer;
-    inputImage >> buffer;
     inputImage >> width;
     inputImage >> height;
     inputImage >> colorSize;
@@ -113,13 +120,19 @@ int main()
     }
     inputImage.close();
 
+    if(originalPixels.size() % 3 != 0 && originalPixels.size() != width * height * 3)
+    {
+        cerr << "malformed pixel size \n";
+        return 1;
+    }
+
 
     ofstream image("blurTest.ppm");
 
     image << "P3\n" << width << " " << height << "\n255\n";
 
 
-    blur(originalPixels);
+    blur(originalPixels, height, width);
     //invert(originalPixels);
     //grayscale(originalPixels);
     //noise(originalPixels);
