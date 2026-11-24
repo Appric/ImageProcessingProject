@@ -236,6 +236,40 @@ void blur2(vector<int> &originalPixels, int width, int height)
 
 }
 
+void pixelMax(vector<int> &originalPixels){
+    for(int i = 0; i < originalPixels.size(); i += 3){\
+        int tempRGB = 0;
+        if(originalPixels[i] >= originalPixels[i+1]){
+            int tempRGB = originalPixels[i]; //red is highest
+        }
+        else{
+            tempRGB = originalPixels[i + 1]; //green is highest
+        }
+        if(tempRGB <= originalPixels[i+2]){
+            tempRGB = originalPixels[i+2]; //blue is highest
+        }
+
+        if(originalPixels[i] != tempRGB){
+            originalPixels[i] = 0;
+        }
+        else{
+            //originalPixels[i] = 255;
+        }
+        if(originalPixels[i+1] != tempRGB){
+            originalPixels[i+1] = 0;
+        }
+        else{
+            //originalPixels[i+1] = 255;
+        }
+        if(originalPixels[i+2] != tempRGB){
+            originalPixels[i+2] = 0;
+        }
+        else{
+            //originalPixels[i+2] = 255;
+        }
+    }
+}
+
 int main()
 {
     ifstream inputImage("dsuPPM.ppm");
@@ -256,7 +290,6 @@ int main()
     int height;
     int width;
     int colorSize;
-    inputImage >> width;
     inputImage >> width;
     inputImage >> height;
     inputImage >> colorSize;
@@ -281,14 +314,16 @@ int main()
     ofstream image("blurTest.ppm");
 
     image << "P3\n" << width << " " << height << "\n255\n";
-    image << "P3\n" << width << " " << height << "\n255\n";
 
 
-    blur(originalPixels, height, width, true, 30);
+    //blur(originalPixels, height, width, true, 30);
 
-    for(int i = 0; i < 20; i++){
-        blur2(originalPixels, width, height);
-    }
+    // for(int i = 0; i < 100; i++){
+    //     blur2(originalPixels, width, height);
+    // }
+
+    pixelMax(originalPixels);
+
     //invert(originalPixels);
     //grayscale(originalPixels);
     //noise(originalPixels);
