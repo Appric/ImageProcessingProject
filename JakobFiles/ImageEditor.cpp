@@ -47,14 +47,9 @@ void blur(vector<int> &originalPixels, int height, int width, bool smooth, int s
 
     // Loops through all the pixels
     for (int i = 0; i < originalPixels.size(); i += 3)
-void blur2(vector<int> &originalPixels, int width, int height)
-{
-    vector<int> copy = originalPixels; 
 
-    //width = height; //height and width were swapped
-    int blurSize = 3;
     int count = 1;
-    for (int i = 0; i < originalPixels.size(); i += blurSize)
+    for (int i = 0; i < originalPixels.size(); i += 3)
     {
         rAvg = 0;
         gAvg = 0;
@@ -110,6 +105,24 @@ void noise(vector<int> &originalPixels)
     {
         originalPixels[i] = max(originalPixels[i] - (rand() % 100), 0);
     }
+}
+
+
+void blur2(vector<int> &originalPixels, int width, int height)
+{
+    vector<int> copy = originalPixels; 
+
+    //width = height; //height and width were swapped
+    int blurSize = 3;
+    int count = 1;
+    for (int i = 0; i < originalPixels.size(); i += blurSize)
+    {
+        int rAvg = 0;
+        int gAvg = 0;
+        int bAvg = 0;
+        count = 1;
+        for(int x = 0; x < blurSize; x++) // Calculate the averages
+        {
             if(x % 3 == 0)
             {   
                 rAvg += originalPixels[i];
