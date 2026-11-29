@@ -1,6 +1,12 @@
 #include <vector>
 #include <iostream>
 #include <fstream>
+#include <cstdlib>
+#include <string>
+#include <algorithm>
+#include <cmath>
+#include <chrono>
+
 using namespace std;
 
 void grayscale(vector<int> &originalPixels)
@@ -28,51 +34,240 @@ void invert(vector<int> &originalPixels)
     }
 }
 
-void blur(vector<int> &originalPixels) // doesn't work
+void blur(vector<int> &originalPixels, int height, int width, bool smooth, int strength = 1)
 {
-    int blurSize = 200; // if we want this by pixels then we use 200*3
+    // Variables
+    int rAvg, gAvg, bAvg, pixelsChecked;
+    int curX, curY, newX, newY, pos, weight;
+
+    vector<int> pixelsCopy = originalPixels; // Creates a copy of the pixels so not to overwrite values it will need to check later
+
+    // Checks for negative strength input
+    if(strength < 0)
+        strength = 0;
+
+    // Loops through all the pixels
+    for (int i = 0; i < originalPixels.size(); i += 3)
+
+    int count = 1;
+    for (int i = 0; i < originalPixels.size(); i += 3)
+    {
+        rAvg = 0;
+        gAvg = 0;
+        bAvg = 0;
+        pixelsChecked = 0;
+
+        curY = (i / 3) / width;
+        curX = (i / 3) - curY * width;
+
+        for(int y = -strength; y <= strength; y++) // Calculate the averages of an area of pixels (the size is determined by strength)
+        {
+            newY = curY + y;
+            if(newY >= 0 && newY < height)
+            {
+                for(int x = -strength; x <= strength; x++)
+                {
+                    newX = curX + x;
+                    if(newX >= 0 && newX < width)
+                    {
+                        // Calculate where in the vector to check
+                        pos = (newY * width + newX) * 3;
+
+                        // Check if performing a smooth blur
+                        if(smooth)
+                            weight = ((strength * 2) - (abs(x) + abs(y))) + 1;
+                        else
+                            weight = 1;
+
+                        // Add to the averages, more with weight
+                        rAvg += pixelsCopy[pos] * weight;
+                        gAvg += pixelsCopy[pos + 1] * weight;
+                        bAvg += pixelsCopy[pos + 2] * weight;
+                        pixelsChecked += weight;
+                    }
+                }
+            }
+        }
+        // Calculate the averages
+        rAvg /= pixelsChecked;
+        gAvg /= pixelsChecked;
+        bAvg /= pixelsChecked;
+
+        // Set the pixel's rgb values
+        originalPixels[i] = rAvg;
+        originalPixels[i + 1] = gAvg;
+        originalPixels[i + 2] = bAvg;
+    }
+}
+
+void noise(vector<int> &originalPixels)
+{
+    for (int i = 0; i < originalPixels.size(); i++)
+    {
+        originalPixels[i] = max(originalPixels[i] - (rand() % 100), 0);
+    }
+}
+
+
+void blur2(vector<int> &originalPixels, int width, int height)
+{
+    vector<int> copy = originalPixels; 
+
+    //width = height; //height and width were swapped
+    int blurSize = 3;
+    int count = 1;
     for (int i = 0; i < originalPixels.size(); i += blurSize)
     {
         int rAvg = 0;
         int gAvg = 0;
         int bAvg = 0;
-
+        count = 1;
         for(int x = 0; x < blurSize; x++) // Calculate the averages
         {
             if(x % 3 == 0)
-            {
-                rAvg += originalPixels[i + x];
-            }
-            if(x % 3 == 1)
-            {
-                gAvg += originalPixels[i + x];
-            }
-            if(x % 3 == 2)
-            {
-                bAvg += originalPixels[i + x];
-            }
-        }
-        rAvg = rAvg / (blurSize / 3);
-        gAvg = gAvg / (blurSize / 3);
-        bAvg = bAvg / (blurSize / 3);
+            {   
+                rAvg += originalPixels[i];
+                if(i + 3 < originalPixels.size()){
+                    rAvg += originalPixels[i + 3]; //right
+                    count++;
+                }
+                if(i - 3 >= 0){
+                    rAvg += originalPixels[i-3]; //left
+                    count++;
+                }
+                if(i - (width * 3) >= 0){
+                    rAvg += originalPixels[i - (width * 3)]; //up
+                    count++;
+                }
+                if(i + (width * 3) < originalPixels.size()){
+                    rAvg += originalPixels[i + (width * 3)]; //below
+                    count++;
+                }
+                if(i - (width * 3) - 3 >= 0){
+                    rAvg += originalPixels[i - (width * 3) - 3]; // up left
+                    count++;
+                }
+                if(i - (width * 3) + 3 >= 0){
+                    rAvg += originalPixels[i - (width * 3) + 3]; // up right
+                    count++;
+                }
+                if(i + (width * 3) - 3 < originalPixels.size()){
+                    rAvg += originalPixels[i + (width * 3) - 3]; // down left
+                    count++;
+                }
+                if(i + (width * 3) + 3 < originalPixels.size()){
+                    rAvg += originalPixels[i + (width * 3) + 3]; // down right
+                    count++;
+                }
 
-        for(int x = 0; x < blurSize; x++)
-        {
-            if(x % 3 == 0)
-            {
-                originalPixels[i + x] = rAvg;
             }
             if(x % 3 == 1)
             {
-                originalPixels[i + x] = gAvg;
+                gAvg += originalPixels[i + 1];
+                if(i + 3 < originalPixels.size()){
+                    gAvg += originalPixels[i + 3 + 1]; //right
+                }
+                if(i - 3 >= 0){
+                    gAvg += originalPixels[i-3 + 1]; //left
+                }
+                if(i - (width * 3) >= 0){
+                    gAvg += originalPixels[i - (width * 3) + 1]; //up
+                }
+                if(i + (width * 3) < originalPixels.size()){
+                    gAvg += originalPixels[i + (width * 3) + 1]; //below
+                }
+                if(i - (width * 3) - 3 >= 0){
+                    gAvg += originalPixels[i - (width * 3) - 3 + 1]; // up left
+                }
+                if(i - (width * 3) + 3 >= 0){
+                    gAvg += originalPixels[i - (width * 3) + 3 + 1]; // up right
+                }
+                if(i + (width * 3) - 3 < originalPixels.size()){
+                    gAvg += originalPixels[i + (width * 3) - 3 + 1]; // down left
+                }
+                if(i + (width * 3) + 3 < originalPixels.size()){
+                    gAvg += originalPixels[i + (width * 3) + 3 + 1]; // down right
+                }
             }
             if(x % 3 == 2)
             {
-                originalPixels[i + x] = bAvg;
+                bAvg += originalPixels[i + 2];
+                if(i + 3 < originalPixels.size()){
+                    bAvg += originalPixels[i + 3 + 2]; //right
+                }
+                if(i - 3 >= 0){
+                    bAvg += originalPixels[i-3 + 2]; //left
+                }
+                if(i - (width * 3) >= 0){
+                    bAvg += originalPixels[i - (width * 3) + 2]; //up
+                }
+                if(i + (width * 3) < originalPixels.size()){
+                    bAvg += originalPixels[i + (width * 3) + 2]; //below
+                }
+                if(i - (width * 3) - 3 >= 0){
+                    bAvg += originalPixels[i - (width * 3) - 3 + 2]; // up left
+                }
+                if(i - (width * 3) + 3 >= 0){
+                    bAvg += originalPixels[i - (width * 3) + 3 + 2]; // up right
+                }
+                if(i + (width * 3) - 3 < originalPixels.size()){
+                    bAvg += originalPixels[i + (width * 3) - 3 + 2]; // down left
+                }
+                if(i + (width * 3) + 3 < originalPixels.size()){
+                    bAvg += originalPixels[i + (width * 3) + 3 + 2]; // down right
+                }
             }
         }
-        
-        
+
+        // rAvg = rAvg / (blurSize / 3);
+        // gAvg = gAvg / (blurSize / 3);
+        // bAvg = bAvg / (blurSize / 3);
+
+        // rAvg = rAvg / count;
+        // gAvg = gAvg / count;
+        // bAvg = bAvg / count;
+
+        copy[i] = rAvg / count;
+        copy[i + 1] = gAvg / count;
+        copy[i + 2] = bAvg / count;
+
+    }
+
+    originalPixels = copy; //copy over vector
+
+}
+
+void pixelMax(vector<int> &originalPixels){
+    for(int i = 0; i < originalPixels.size(); i += 3){\
+        int tempRGB = 0;
+        if(originalPixels[i] >= originalPixels[i+1]){
+            int tempRGB = originalPixels[i]; //red is highest
+        }
+        else{
+            tempRGB = originalPixels[i + 1]; //green is highest
+        }
+        if(tempRGB <= originalPixels[i+2]){
+            tempRGB = originalPixels[i+2]; //blue is highest
+        }
+
+        if(originalPixels[i] != tempRGB){
+            originalPixels[i] = 0;
+        }
+        else{
+            //originalPixels[i] = 255;
+        }
+        if(originalPixels[i+1] != tempRGB){
+            originalPixels[i+1] = 0;
+        }
+        else{
+            //originalPixels[i+1] = 255;
+        }
+        if(originalPixels[i+2] != tempRGB){
+            originalPixels[i+2] = 0;
+        }
+        else{
+            //originalPixels[i+2] = 255;
+        }
     }
 }
 
@@ -104,22 +299,29 @@ void sepia(vector<int> &originalPixels)
 
 int main()
 {
-
     ifstream inputImage("dsuPPM.ppm");
     if(!inputImage)
     {
-        cout << "could not open \n";
+        cerr << "could not open \n";
         return 1;
     }
-    inputImage.ignore(); inputImage.ignore(); inputImage.ignore();
+
+    string buffer;
+    inputImage >> buffer;
+    if(buffer != "P3")
+    {
+        cerr << "missing P3 header, or not an ASCII PPM \n";
+        return 1;
+    }
+
     int height;
     int width;
     int colorSize;
-    inputImage >> height;
     inputImage >> width;
+    inputImage >> height;
     inputImage >> colorSize;
     
-    cout<< height  << "\n" << width << "\n" << colorSize << "\n";
+    cout<< width  << "\n" << height << "\n" << colorSize << "\n";
 
     vector<int> originalPixels;
     int newPixel;
@@ -129,18 +331,22 @@ int main()
     }
     inputImage.close();
 
+    if(originalPixels.size() % 3 != 0 || originalPixels.size() != width * height * 3)
+    {
+        cerr << "malformed pixel size \n";
+        return 1;
+    }
+
 
     //ofstream image("blurTest.ppm");
     ofstream image("sephia.ppm");
 
-    image << "P3\n" << height << " " << width << "\n255\n";
+    image << "P3\n" << width << " " << height << "\n255\n";
 
 
-    //blur(originalPixels);
+    blur(originalPixels);
     //invert(originalPixels);
     //grayscale(originalPixels);
-
-    sepia(originalPixels);
 
     for(int i = 0; i < originalPixels.size(); i += 3)
     {
