@@ -344,9 +344,10 @@ int main()
     image << "P3\n" << width << " " << height << "\n255\n";
 
 
-    blur(originalPixels);
+    //blur(originalPixels);
     //invert(originalPixels);
     //grayscale(originalPixels);
+    sepia(originalPixels);
 
     for(int i = 0; i < originalPixels.size(); i += 3)
     {
