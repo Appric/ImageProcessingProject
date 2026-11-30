@@ -34,7 +34,7 @@ void invert(vector<int> &originalPixels)
     }
 }
 
-void blur(vector<int> &originalPixels, int height, int width, bool smooth, int strength = 1)
+void blur(vector<int> &originalPixels, int height, int width, bool smooth = false, int strength = 1)
 {
     // Variables
     int rAvg, gAvg, bAvg, pixelsChecked;
@@ -109,7 +109,7 @@ void noise(vector<int> &originalPixels)
 }
 
 
-void blur2(vector<int> &originalPixels, int width, int height)
+void blur2(vector<int> &originalPixels, int width)
 {
     vector<int> copy = originalPixels; 
 
@@ -345,18 +345,18 @@ int main()
 
     auto start = chrono::steady_clock::now();
 
-    //blur(originalPixels);
+    //blur(originalPixels, height, width, true, 20);
     //invert(originalPixels);
     //grayscale(originalPixels);
     sepia(originalPixels);
 
     // for(int i = 0; i < 100; i++){
-    //     blur2(originalPixels, width, height);
+    //     blur2(originalPixels, width);
     // }
 
     auto end = chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-    cout<<"Edits took: " << duration.count() << endl;
+    cout<<"Edits took: " << duration.count() << " microseconds." << endl;
 
     for(int i = 0; i < originalPixels.size(); i += 3)
     {
