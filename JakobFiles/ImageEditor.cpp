@@ -343,11 +343,17 @@ int main()
 
     image << "P3\n" << width << " " << height << "\n255\n";
 
+    auto start = chrono::steady_clock::now();
 
     //blur(originalPixels);
     //invert(originalPixels);
     //grayscale(originalPixels);
     sepia(originalPixels);
+
+
+    auto end = chrono::steady_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
+    cout<<"Edits took: " << duration.count() << endl;
 
     for(int i = 0; i < originalPixels.size(); i += 3)
     {
