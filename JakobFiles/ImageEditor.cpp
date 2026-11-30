@@ -350,6 +350,9 @@ int main()
     //grayscale(originalPixels);
     sepia(originalPixels);
 
+    // for(int i = 0; i < 100; i++){
+    //     blur2(originalPixels, width, height);
+    // }
 
     auto end = chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
