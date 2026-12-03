@@ -118,6 +118,7 @@ void blur2(vector<int> &originalPixels, int width)
     int count = 1;
     int size = originalPixels.size();
     int *pixels = originalPixels.data();
+    
     #pragma acc parallel loop copy(pixels[0:size])
     for (int i = 0; i < originalPixels.size(); i += blurSize)
     {
