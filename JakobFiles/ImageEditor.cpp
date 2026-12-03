@@ -142,6 +142,7 @@ void blur2(vector<int> &originalPixels, int width)
     int blurSize = 3;
     int count = 1;
     int size = originalPixels.size();
+    int* copyPtr = copy.data();
     int *pixels = originalPixels.data();
     
     #pragma acc parallel loop copy(pixels[0:size])
@@ -256,9 +257,9 @@ void blur2(vector<int> &originalPixels, int width)
         // gAvg = gAvg / count;
         // bAvg = bAvg / count;
 
-        copy[i] = rAvg / count;
-        copy[i + 1] = gAvg / count;
-        copy[i + 2] = bAvg / count;
+        copyPtr[i] = rAvg / count;
+        copyPtr[i + 1] = gAvg / count;
+        copyPtr[i + 2] = bAvg / count;
 
     }
 
