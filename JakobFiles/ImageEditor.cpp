@@ -18,15 +18,15 @@ void grayscale(vector<int> &originalPixels)
     for (int i = 0; i < size; i += 3)
     {
         int total = 0;
-        total += originalPixels[i];
-        total += originalPixels[i + 1];
-        total += originalPixels[i + 2];
+        total += pixels[i];
+        total += pixels[i + 1];
+        total += pixels[i + 2];
 
         int average = total / 3;
 
-        originalPixels[i] = average;
-        originalPixels[i + 1] = average;
-        originalPixels[i + 2] = average;
+        pixels[i] = average;
+        pixels[i + 1] = average;
+        pixels[i + 2] = average;
     }
 }
 
@@ -38,7 +38,7 @@ void invert(vector<int> &originalPixels)
     #pragma acc parallel loop copy(pixels[0:size])
     for (int i = 0; i < size; i ++)
     {
-        originalPixels[i] = 255 - originalPixels[i];
+        pixels[i] = 255 - pixels[i];
     }
 }
 
@@ -110,16 +110,20 @@ void blur(vector<int> &originalPixels, int height, int width, bool smooth = fals
 
 void noise(vector<int> &originalPixels, int strength)
 {
-    for (int i = 0; i < originalPixels.size(); i++)
+    int size = originalPixels.size();
+    int *pixels = originalPixels.data();
+    
+    #pragma acc parallel loop copy(pixels[0:size])
+    for (int i = 0; i < size; i++)
     {
         int positiveOrNegative = rand() % 2;
         if(positiveOrNegative == 0)
         {
-            originalPixels[i] = min(originalPixels[i] + (rand() % strength), 255);
+            pixels[i] = min(pixels[i] + (rand() % strength), 255);
         }
         else
         {
-            originalPixels[i] = max(originalPixels[i] - (rand() % strength), 0);
+            pixels[i] = max(pixels[i] - (rand() % strength), 0);
         }
         
     }
@@ -147,95 +151,95 @@ void blur2(vector<int> &originalPixels, int width)
         {
             if(x % 3 == 0)
             {   
-                rAvg += originalPixels[i];
+                rAvg += pixels[i];
                 if(i + 3 < size){
-                    rAvg += originalPixels[i + 3]; //right
+                    rAvg += pixels[i + 3]; //right
                     count++;
                 }
                 if(i - 3 >= 0){
-                    rAvg += originalPixels[i-3]; //left
+                    rAvg += pixels[i-3]; //left
                     count++;
                 }
                 if(i - (width * 3) >= 0){
-                    rAvg += originalPixels[i - (width * 3)]; //up
+                    rAvg += pixels[i - (width * 3)]; //up
                     count++;
                 }
                 if(i + (width * 3) < size){
-                    rAvg += originalPixels[i + (width * 3)]; //below
+                    rAvg += pixels[i + (width * 3)]; //below
                     count++;
                 }
                 if(i - (width * 3) - 3 >= 0){
-                    rAvg += originalPixels[i - (width * 3) - 3]; // up left
+                    rAvg += pixels[i - (width * 3) - 3]; // up left
                     count++;
                 }
                 if(i - (width * 3) + 3 >= 0){
-                    rAvg += originalPixels[i - (width * 3) + 3]; // up right
+                    rAvg += pixels[i - (width * 3) + 3]; // up right
                     count++;
                 }
                 if(i + (width * 3) - 3 < size){
-                    rAvg += originalPixels[i + (width * 3) - 3]; // down left
+                    rAvg += pixels[i + (width * 3) - 3]; // down left
                     count++;
                 }
                 if(i + (width * 3) + 3 < size){
-                    rAvg += originalPixels[i + (width * 3) + 3]; // down right
+                    rAvg += pixels[i + (width * 3) + 3]; // down right
                     count++;
                 }
 
             }
             if(x % 3 == 1)
             {
-                gAvg += originalPixels[i + 1];
+                gAvg += pixels[i + 1];
                 if(i + 3 < size){
-                    gAvg += originalPixels[i + 3 + 1]; //right
+                    gAvg += pixels[i + 3 + 1]; //right
                 }
                 if(i - 3 >= 0){
-                    gAvg += originalPixels[i-3 + 1]; //left
+                    gAvg += pixels[i-3 + 1]; //left
                 }
                 if(i - (width * 3) >= 0){
-                    gAvg += originalPixels[i - (width * 3) + 1]; //up
+                    gAvg += pixels[i - (width * 3) + 1]; //up
                 }
                 if(i + (width * 3) < size){
-                    gAvg += originalPixels[i + (width * 3) + 1]; //below
+                    gAvg += pixels[i + (width * 3) + 1]; //below
                 }
                 if(i - (width * 3) - 3 >= 0){
-                    gAvg += originalPixels[i - (width * 3) - 3 + 1]; // up left
+                    gAvg += pixels[i - (width * 3) - 3 + 1]; // up left
                 }
                 if(i - (width * 3) + 3 >= 0){
-                    gAvg += originalPixels[i - (width * 3) + 3 + 1]; // up right
+                    gAvg += pixels[i - (width * 3) + 3 + 1]; // up right
                 }
                 if(i + (width * 3) - 3 < size){
-                    gAvg += originalPixels[i + (width * 3) - 3 + 1]; // down left
+                    gAvg += pixels[i + (width * 3) - 3 + 1]; // down left
                 }
                 if(i + (width * 3) + 3 < size){
-                    gAvg += originalPixels[i + (width * 3) + 3 + 1]; // down right
+                    gAvg += pixels[i + (width * 3) + 3 + 1]; // down right
                 }
             }
             if(x % 3 == 2)
             {
-                bAvg += originalPixels[i + 2];
+                bAvg += pixels[i + 2];
                 if(i + 3 < size){
-                    bAvg += originalPixels[i + 3 + 2]; //right
+                    bAvg += pixels[i + 3 + 2]; //right
                 }
                 if(i - 3 >= 0){
-                    bAvg += originalPixels[i-3 + 2]; //left
+                    bAvg += pixels[i-3 + 2]; //left
                 }
                 if(i - (width * 3) >= 0){
-                    bAvg += originalPixels[i - (width * 3) + 2]; //up
+                    bAvg += pixels[i - (width * 3) + 2]; //up
                 }
                 if(i + (width * 3) < size){
-                    bAvg += originalPixels[i + (width * 3) + 2]; //below
+                    bAvg += pixels[i + (width * 3) + 2]; //below
                 }
                 if(i - (width * 3) - 3 >= 0){
-                    bAvg += originalPixels[i - (width * 3) - 3 + 2]; // up left
+                    bAvg += pixels[i - (width * 3) - 3 + 2]; // up left
                 }
                 if(i - (width * 3) + 3 >= 0){
-                    bAvg += originalPixels[i - (width * 3) + 3 + 2]; // up right
+                    bAvg += pixels[i - (width * 3) + 3 + 2]; // up right
                 }
                 if(i + (width * 3) - 3 < size){
-                    bAvg += originalPixels[i + (width * 3) - 3 + 2]; // down left
+                    bAvg += pixels[i + (width * 3) - 3 + 2]; // down left
                 }
                 if(i + (width * 3) + 3 < size){
-                    bAvg += originalPixels[i + (width * 3) + 3 + 2]; // down right
+                    bAvg += pixels[i + (width * 3) + 3 + 2]; // down right
                 }
             }
         }
@@ -259,35 +263,39 @@ void blur2(vector<int> &originalPixels, int width)
 }
 
 void pixelMax(vector<int> &originalPixels){
-    for(int i = 0; i < originalPixels.size(); i += 3){\
+    int size = originalPixels.size();
+    int *pixels = originalPixels.data();
+    
+    #pragma acc parallel loop copy(pixels[0:size])
+    for(int i = 0; i < size; i += 3){\
         int tempRGB = 0;
-        if(originalPixels[i] >= originalPixels[i+1]){
-            int tempRGB = originalPixels[i]; //red is highest
+        if(pixels[i] >= pixels[i+1]){
+            int tempRGB = pixels[i]; //red is highest
         }
         else{
-            tempRGB = originalPixels[i + 1]; //green is highest
+            tempRGB = pixels[i + 1]; //green is highest
         }
-        if(tempRGB <= originalPixels[i+2]){
-            tempRGB = originalPixels[i+2]; //blue is highest
+        if(tempRGB <= pixels[i+2]){
+            tempRGB = pixels[i+2]; //blue is highest
         }
 
-        if(originalPixels[i] != tempRGB){
-            originalPixels[i] = 0;
+        if(pixels[i] != tempRGB){
+            pixels[i] = 0;
         }
         else{
-            //originalPixels[i] = 255;
+            //pixels[i] = 255;
         }
-        if(originalPixels[i+1] != tempRGB){
-            originalPixels[i+1] = 0;
-        }
-        else{
-            //originalPixels[i+1] = 255;
-        }
-        if(originalPixels[i+2] != tempRGB){
-            originalPixels[i+2] = 0;
+        if(pixels[i+1] != tempRGB){
+            pixels[i+1] = 0;
         }
         else{
-            //originalPixels[i+2] = 255;
+            //pixels[i+1] = 255;
+        }
+        if(pixels[i+2] != tempRGB){
+            pixels[i+2] = 0;
+        }
+        else{
+            //pixels[i+2] = 255;
         }
     }
 }
@@ -300,9 +308,9 @@ void sepia(vector<int> &originalPixels)
     #pragma acc parralel loop copy (pixels[0:size])
     for (int i = 0; i < size; i+= 3)
     {
-        int r = originalPixels[i];
-        int g = originalPixels[i+1];
-        int b = originalPixels[i+2];
+        int r = pixels[i];
+        int g = pixels[i+1];
+        int b = pixels[i+2];
 
         //rgb val calc // https://www.w3.org/TR/filter-effects-1/#sepiaEquivalent
         int nr = 0.393 * r + 0.769 * g + 0.189 * b;
@@ -314,9 +322,9 @@ void sepia(vector<int> &originalPixels)
         if (ng > 255) ng = 255;
         if (nb > 255) nb = 255;
         //update
-        originalPixels[i] = nr;
-        originalPixels[i+1] = ng;
-        originalPixels[i+2] = nb;
+        pixels[i] = nr;
+        pixels[i+1] = ng;
+        pixels[i+2] = nb;
 
     }
 
