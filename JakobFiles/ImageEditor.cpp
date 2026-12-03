@@ -372,6 +372,7 @@ int main()
         cout << "5. Sepia \n";
         cout << "6. Noise \n";
         cout << "7. Pixel Max \n";
+        cout << "Press anything else to exit. \n";
         cin >> input;
         commands.push_back(input);
     }
