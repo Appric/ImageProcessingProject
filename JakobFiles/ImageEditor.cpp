@@ -277,7 +277,11 @@ void pixelMax(vector<int> &originalPixels){
 
 void sepia(vector<int> &originalPixels)
 {
-    for (int i = 0; i < originalPixels.size(); i+= 3)
+    int size = originalPixels.size();
+    int *pixels = originalPixels.data();
+
+    #pragma acc parralel loop copy (pixels[0:size])
+    for (int i = 0; i < size; i+= 3)
     {
         int r = originalPixels[i];
         int g = originalPixels[i+1];
