@@ -15,7 +15,7 @@ void grayscale(vector<int> &originalPixels)
     int *pixels = originalPixels.data();
     
     #pragma acc parallel loop copy(pixels[0:size])
-    for (int i = 0; i < originalPixels.size(); i += 3)
+    for (int i = 0; i < size; i += 3)
     {
         int total = 0;
         total += originalPixels[i];
@@ -36,7 +36,7 @@ void invert(vector<int> &originalPixels)
     int *pixels = originalPixels.data();
     
     #pragma acc parallel loop copy(pixels[0:size])
-    for (int i = 0; i < originalPixels.size(); i ++)
+    for (int i = 0; i < size; i ++)
     {
         originalPixels[i] = 255 - originalPixels[i];
     }
@@ -137,7 +137,7 @@ void blur2(vector<int> &originalPixels, int width)
     int *pixels = originalPixels.data();
     
     #pragma acc parallel loop copy(pixels[0:size])
-    for (int i = 0; i < originalPixels.size(); i += blurSize)
+    for (int i = 0; i < size; i += blurSize)
     {
         int rAvg = 0;
         int gAvg = 0;
@@ -148,7 +148,7 @@ void blur2(vector<int> &originalPixels, int width)
             if(x % 3 == 0)
             {   
                 rAvg += originalPixels[i];
-                if(i + 3 < originalPixels.size()){
+                if(i + 3 < size){
                     rAvg += originalPixels[i + 3]; //right
                     count++;
                 }
@@ -160,7 +160,7 @@ void blur2(vector<int> &originalPixels, int width)
                     rAvg += originalPixels[i - (width * 3)]; //up
                     count++;
                 }
-                if(i + (width * 3) < originalPixels.size()){
+                if(i + (width * 3) < size){
                     rAvg += originalPixels[i + (width * 3)]; //below
                     count++;
                 }
@@ -172,11 +172,11 @@ void blur2(vector<int> &originalPixels, int width)
                     rAvg += originalPixels[i - (width * 3) + 3]; // up right
                     count++;
                 }
-                if(i + (width * 3) - 3 < originalPixels.size()){
+                if(i + (width * 3) - 3 < size){
                     rAvg += originalPixels[i + (width * 3) - 3]; // down left
                     count++;
                 }
-                if(i + (width * 3) + 3 < originalPixels.size()){
+                if(i + (width * 3) + 3 < size){
                     rAvg += originalPixels[i + (width * 3) + 3]; // down right
                     count++;
                 }
@@ -185,7 +185,7 @@ void blur2(vector<int> &originalPixels, int width)
             if(x % 3 == 1)
             {
                 gAvg += originalPixels[i + 1];
-                if(i + 3 < originalPixels.size()){
+                if(i + 3 < size){
                     gAvg += originalPixels[i + 3 + 1]; //right
                 }
                 if(i - 3 >= 0){
@@ -194,7 +194,7 @@ void blur2(vector<int> &originalPixels, int width)
                 if(i - (width * 3) >= 0){
                     gAvg += originalPixels[i - (width * 3) + 1]; //up
                 }
-                if(i + (width * 3) < originalPixels.size()){
+                if(i + (width * 3) < size){
                     gAvg += originalPixels[i + (width * 3) + 1]; //below
                 }
                 if(i - (width * 3) - 3 >= 0){
@@ -203,17 +203,17 @@ void blur2(vector<int> &originalPixels, int width)
                 if(i - (width * 3) + 3 >= 0){
                     gAvg += originalPixels[i - (width * 3) + 3 + 1]; // up right
                 }
-                if(i + (width * 3) - 3 < originalPixels.size()){
+                if(i + (width * 3) - 3 < size){
                     gAvg += originalPixels[i + (width * 3) - 3 + 1]; // down left
                 }
-                if(i + (width * 3) + 3 < originalPixels.size()){
+                if(i + (width * 3) + 3 < size){
                     gAvg += originalPixels[i + (width * 3) + 3 + 1]; // down right
                 }
             }
             if(x % 3 == 2)
             {
                 bAvg += originalPixels[i + 2];
-                if(i + 3 < originalPixels.size()){
+                if(i + 3 < size){
                     bAvg += originalPixels[i + 3 + 2]; //right
                 }
                 if(i - 3 >= 0){
@@ -222,7 +222,7 @@ void blur2(vector<int> &originalPixels, int width)
                 if(i - (width * 3) >= 0){
                     bAvg += originalPixels[i - (width * 3) + 2]; //up
                 }
-                if(i + (width * 3) < originalPixels.size()){
+                if(i + (width * 3) < size){
                     bAvg += originalPixels[i + (width * 3) + 2]; //below
                 }
                 if(i - (width * 3) - 3 >= 0){
@@ -231,10 +231,10 @@ void blur2(vector<int> &originalPixels, int width)
                 if(i - (width * 3) + 3 >= 0){
                     bAvg += originalPixels[i - (width * 3) + 3 + 2]; // up right
                 }
-                if(i + (width * 3) - 3 < originalPixels.size()){
+                if(i + (width * 3) - 3 < size){
                     bAvg += originalPixels[i + (width * 3) - 3 + 2]; // down left
                 }
-                if(i + (width * 3) + 3 < originalPixels.size()){
+                if(i + (width * 3) + 3 < size){
                     bAvg += originalPixels[i + (width * 3) + 3 + 2]; // down right
                 }
             }
