@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <chrono>
+#include <queue>
 
 using namespace std;
 
@@ -380,7 +381,10 @@ int main()
     image << "P3\n" << width << " " << height << "\n255\n";
 
     int input = 1;
+    int strengthInput, smoothInput, numBlurs;
     vector<int> commands;
+    queue<int> args;
+
     while(input > 0 && input < 8)
     {
         cout << "What would you like to do to the image? \n";
@@ -394,29 +398,56 @@ int main()
         cout << "Press anything else to begin edits. \n";
         cin >> input;
         commands.push_back(input);
+
+        switch(input)
+        {
+            case 1:
+                smoothInput = 0;
+                cout << "Would you like a smooth blur? (1 for yes, 0 for no) \n";
+                cin >> smoothInput;
+                args.push(smoothInput);
+
+                strengthInput = 0;
+                cout << "What strength would you like the blur to be? (1-100) \n";
+                cin >> strengthInput;
+                args.push(strengthInput);
+                
+                break;
+            case 2:
+                numBlurs = 0;
+                cout << "How many times would you like to blur the image? (1-100) \n";
+                cin >> numBlurs;
+                args.push(numBlurs);
+
+                break;
+            case 6:
+                strengthInput = 0;
+                cout << "What strength would you like the noise to be? (1-200) \n";
+                cin >> strengthInput;
+                args.push(strengthInput);
+
+                break;
+        }
     }
 
-    // auto start = chrono::steady_clock::now();
+    auto start = chrono::steady_clock::now();
     
     for(int i = 0; i < commands.size(); i++)
     {
         if(commands[i] == 1)
         {
-            int smoothInput = 0;
-            cout << "Would you like a smooth blur? (1 for yes, 0 for no) \n";
-            cin >> smoothInput;
+            int smoothInput = args.front();
+            args.pop();
 
-            int strengthInput = 0;
-            cout << "What strength would you like the blur to be? (1-100) \n";
-            cin >> strengthInput;
+            int strengthInput = args.front();
+            args.pop();
 
             blur(originalPixels, height, width, smoothInput, strengthInput);
         }
         else if(commands[i] == 2)
         {
-            int numBlurs = 0;
-            cout << "How many times would you like to blur the image? (1-100) \n";
-            cin >> numBlurs;
+            int numBlurs = args.front();
+            args.pop();
 
             for(int j = 0; j < numBlurs; j++)
             {
@@ -437,9 +468,9 @@ int main()
         }
         else if(commands[i] == 6)
         {
-            int strengthInput = 0;
-            cout << "What strength would you like the noise to be? (1-200) \n";
-            cin >> strengthInput;
+            int strengthInput = args.front();
+            args.pop();
+
             noise(originalPixels, strengthInput);
         }
         else if(commands[i] == 7)
@@ -448,9 +479,9 @@ int main()
         }
     }
 
-    // auto end = chrono::steady_clock::now();
-    // auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-    // cout << "Edits took: " << duration.count() << " milliseconds or " << std::chrono::duration_cast<std::chrono::seconds>(duration).count() << " seconds." << endl;
+    auto end = chrono::steady_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+    cout << "Edits took: " << duration.count() << " milliseconds or " << std::chrono::duration_cast<std::chrono::seconds>(duration).count() << " seconds." << endl;
 
     // Write originalPixels to the output file
     for(int i = 0; i < originalPixels.size(); i += 3)
@@ -459,4 +490,6 @@ int main()
     }
 
     image.close();
+
+    cout << "File closed." << endl;
 }
