@@ -116,6 +116,9 @@ void blur2(vector<int> &originalPixels, int width)
     //width = height; //height and width were swapped
     int blurSize = 3;
     int count = 1;
+    int size = originalPixels.size();
+    int *pixels = originalPixels.data();
+    #pragma acc parallel loop copy(pixels[0:size])
     for (int i = 0; i < originalPixels.size(); i += blurSize)
     {
         int rAvg = 0;
@@ -348,11 +351,11 @@ int main()
     //blur(originalPixels, height, width, true, 20);
     //invert(originalPixels);
     //grayscale(originalPixels);
-    sepia(originalPixels);
+    //sepia(originalPixels);
 
-    // for(int i = 0; i < 100; i++){
-    //     blur2(originalPixels, width);
-    // }
+    for(int i = 0; i < 100; i++){
+        blur2(originalPixels, width);
+    }
 
     auto end = chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
