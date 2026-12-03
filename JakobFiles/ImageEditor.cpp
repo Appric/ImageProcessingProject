@@ -11,6 +11,10 @@ using namespace std;
 
 void grayscale(vector<int> &originalPixels)
 {
+    int size = originalPixels.size();
+    int *pixels = originalPixels.data();
+    
+    #pragma acc parallel loop copy(pixels[0:size])
     for (int i = 0; i < originalPixels.size(); i += 3)
     {
         int total = 0;
@@ -28,6 +32,10 @@ void grayscale(vector<int> &originalPixels)
 
 void invert(vector<int> &originalPixels)
 {
+    int size = originalPixels.size();
+    int *pixels = originalPixels.data();
+    
+    #pragma acc parallel loop copy(pixels[0:size])
     for (int i = 0; i < originalPixels.size(); i ++)
     {
         originalPixels[i] = 255 - originalPixels[i];
