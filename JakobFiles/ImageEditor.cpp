@@ -387,16 +387,44 @@ int main()
             int strengthInput = 0;
             cout << "What strength would you like the blur to be? (1-10) \n";
             cin >> strengthInput;
+        }
+        else if(commands[i] == 2)
+        {
+            int numBlurs = 0;
+            cout << "How many times would you like to blur the image? (1-100) \n";
+            cin >> numBlurs;
 
-    //blur(originalPixels, height, width, true, 20);
-    //invert(originalPixels);
-    //grayscale(originalPixels);
-    sepia(originalPixels);
+            for(int j = 0; j < numBlurs; j++)
+            {
+                blur2(originalPixels, width);
+            }
+        }
+        else if(commands[i] == 3)
+        {
+            invert(originalPixels);
+        }
+        else if(commands[i] == 4)
+        {
+            grayscale(originalPixels);
+        }
+        else if(commands[i] == 5)
+        {
+            sepia(originalPixels);
+        }
+        else if(commands[i] == 6)
+        {
+            int strengthInput = 0;
+            cout << "What strength would you like the noise to be? (1-100) \n";
+            cin >> strengthInput;
+            noise(originalPixels, strengthInput);
+        }
+        else if(commands[i] == 7)
+        {
+            pixelMax(originalPixels);
+        }
+    }
 
-    // for(int i = 0; i < 100; i++){
-    //     blur2(originalPixels, width);
-    // }
-
+    // auto start = chrono::steady_clock::now();
     // auto end = chrono::steady_clock::now();
     // auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
     // cout<<"Edits took: " << duration.count() << " microseconds." << endl;
