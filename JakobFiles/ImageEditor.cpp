@@ -56,9 +56,6 @@ void blur(vector<int> &originalPixels, int height, int width, bool smooth = fals
 
     // Loops through all the pixels
     for (int i = 0; i < originalPixels.size(); i += 3)
-
-    int count = 1;
-    for (int i = 0; i < originalPixels.size(); i += 3)
     {
         rAvg = 0;
         gAvg = 0;
@@ -388,7 +385,7 @@ int main()
         cout << "5. Sepia \n";
         cout << "6. Noise \n";
         cout << "7. Pixel Max \n";
-        cout << "Press anything else to exit. \n";
+        cout << "Press anything else to begin edits. \n";
         cin >> input;
         commands.push_back(input);
     }
@@ -402,8 +399,10 @@ int main()
             cin >> smoothInput;
 
             int strengthInput = 0;
-            cout << "What strength would you like the blur to be? (1-10) \n";
+            cout << "What strength would you like the blur to be? (1-100) \n";
             cin >> strengthInput;
+
+            blur(originalPixels, height, width, smoothInput, strengthInput);
         }
         else if(commands[i] == 2)
         {
@@ -431,7 +430,7 @@ int main()
         else if(commands[i] == 6)
         {
             int strengthInput = 0;
-            cout << "What strength would you like the noise to be? (1-100) \n";
+            cout << "What strength would you like the noise to be? (1-200) \n";
             cin >> strengthInput;
             noise(originalPixels, strengthInput);
         }
@@ -446,6 +445,7 @@ int main()
     // auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
     // cout<<"Edits took: " << duration.count() << " microseconds." << endl;
 
+    // Write originalPixels to the output file
     for(int i = 0; i < originalPixels.size(); i += 3)
     {
         image << originalPixels[i] << " " << originalPixels[i + 1] << " " << originalPixels[i + 2] << "\n";
