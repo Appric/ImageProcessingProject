@@ -54,8 +54,14 @@ void blur(vector<int> &originalPixels, int height, int width, bool smooth = fals
     if(strength < 0)
         strength = 0;
 
+    // Extract raw pointers and get vector information
+    int* pixPtr = originalPixels.data();
+    int* cpyPtr = pixelsCopy.data();
+    int size = originalPixels.size();
+
     // Loops through all the pixels
-    for (int i = 0; i < originalPixels.size(); i += 3)
+    #pragma acc parallel loop copyin(cpyPtr[0:size]) copyout(pixPtr[0:size]) private(rAvg, gAvg, bAvg, pixelsChecked, curY, curX, newX, newY, pos, weight)
+    for (int i = 0; i < size; i += 3)
     {
         rAvg = 0;
         gAvg = 0;
@@ -85,9 +91,9 @@ void blur(vector<int> &originalPixels, int height, int width, bool smooth = fals
                             weight = 1;
 
                         // Add to the averages, more with weight
-                        rAvg += pixelsCopy[pos] * weight;
-                        gAvg += pixelsCopy[pos + 1] * weight;
-                        bAvg += pixelsCopy[pos + 2] * weight;
+                        rAvg += cpyPtr[pos] * weight;
+                        gAvg += cpyPtr[pos + 1] * weight;
+                        bAvg += cpyPtr[pos + 2] * weight;
                         pixelsChecked += weight;
                     }
                 }
@@ -99,9 +105,9 @@ void blur(vector<int> &originalPixels, int height, int width, bool smooth = fals
         bAvg /= pixelsChecked;
 
         // Set the pixel's rgb values
-        originalPixels[i] = rAvg;
-        originalPixels[i + 1] = gAvg;
-        originalPixels[i + 2] = bAvg;
+        pixPtr[i] = rAvg;
+        pixPtr[i + 1] = gAvg;
+        pixPtr[i + 2] = bAvg;
     }
 }
 
@@ -390,6 +396,8 @@ int main()
         commands.push_back(input);
     }
 
+    // auto start = chrono::steady_clock::now();
+    
     for(int i = 0; i < commands.size(); i++)
     {
         if(commands[i] == 1)
@@ -440,10 +448,9 @@ int main()
         }
     }
 
-    // auto start = chrono::steady_clock::now();
     // auto end = chrono::steady_clock::now();
-    // auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-    // cout<<"Edits took: " << duration.count() << " microseconds." << endl;
+    // auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+    // cout << "Edits took: " << duration.count() << " milliseconds or " << std::chrono::duration_cast<std::chrono::seconds>(duration).count() << " seconds." << endl;
 
     // Write originalPixels to the output file
     for(int i = 0; i < originalPixels.size(); i += 3)
@@ -452,6 +459,4 @@ int main()
     }
 
     image.close();
-
-
 }
