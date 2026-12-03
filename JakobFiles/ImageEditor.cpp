@@ -100,11 +100,20 @@ void blur(vector<int> &originalPixels, int height, int width, bool smooth = fals
     }
 }
 
-void noise(vector<int> &originalPixels)
+void noise(vector<int> &originalPixels, int strength)
 {
     for (int i = 0; i < originalPixels.size(); i++)
     {
-        originalPixels[i] = max(originalPixels[i] - (rand() % 100), 0);
+        int positiveOrNegative = rand() % 2;
+        if(positiveOrNegative == 0)
+        {
+            originalPixels[i] = min(originalPixels[i] + (rand() % strength), 255);
+        }
+        else
+        {
+            originalPixels[i] = max(originalPixels[i] - (rand() % strength), 0);
+        }
+        
     }
 }
 
@@ -347,24 +356,50 @@ int main()
 
 
     //ofstream image("blurTest.ppm");
-    ofstream image("sephia.ppm");
+    ofstream image("output.ppm");
 
     image << "P3\n" << width << " " << height << "\n255\n";
 
-    auto start = chrono::steady_clock::now();
+    int input = 1;
+    vector<int> commands;
+    while(input > 0 && input < 8)
+    {
+        cout << "What would you like to do to the image? \n";
+        cout << "1. Blur Method 1\n";
+        cout << "2. Blur Method 2 \n";
+        cout << "3. Invert \n";
+        cout << "4. Grayscale \n";
+        cout << "5. Sepia \n";
+        cout << "6. Noise \n";
+        cout << "7. Pixel Max \n";
+        cin >> input;
+        commands.push_back(input);
+    }
+
+    for(int i = 0; i < commands.size(); i++)
+    {
+        if(commands[i] == 1)
+        {
+            int smoothInput = 0;
+            cout << "Would you like a smooth blur? (1 for yes, 0 for no) \n";
+            cin >> smoothInput;
+
+            int strengthInput = 0;
+            cout << "What strength would you like the blur to be? (1-10) \n";
+            cin >> strengthInput;
 
     //blur(originalPixels, height, width, true, 20);
     //invert(originalPixels);
     //grayscale(originalPixels);
-    //sepia(originalPixels);
+    sepia(originalPixels);
 
-    for(int i = 0; i < 100; i++){
-        blur2(originalPixels, width);
-    }
+    // for(int i = 0; i < 100; i++){
+    //     blur2(originalPixels, width);
+    // }
 
-    auto end = chrono::steady_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-    cout<<"Edits took: " << duration.count() << " microseconds." << endl;
+    // auto end = chrono::steady_clock::now();
+    // auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
+    // cout<<"Edits took: " << duration.count() << " microseconds." << endl;
 
     for(int i = 0; i < originalPixels.size(); i += 3)
     {
