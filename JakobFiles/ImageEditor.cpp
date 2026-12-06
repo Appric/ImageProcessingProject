@@ -310,7 +310,7 @@ void sepia(vector<int> &originalPixels)
     int size = originalPixels.size();
     int *pixels = originalPixels.data();
 
-    #pragma acc parralel loop copy (pixels[0:size])
+    #pragma acc parallel loop copy (pixels[0:size])
     for (int i = 0; i < size; i+= 3)
     {
         int r = pixels[i];
