@@ -751,12 +751,19 @@ void fractal(vector<int> &originalPixels, int width, int height, int fractalPres
     originalPixels = outputPixels;
 }
 
-int main()
+int main(int argc, char* argv[])
 {
-    ifstream inputImage("dsuPPM.ppm");
+    string imageName;
+
+    if(argc > 1)
+        imageName = argv[1];
+    else
+        imageName = "dsuPPM.ppm";
+
+    ifstream inputImage(imageName);
     if(!inputImage)
     {
-        cerr << "could not open \n";
+        cerr << "Could not find or open the file\n";
         return 1;
     }
 
@@ -764,7 +771,7 @@ int main()
     inputImage >> buffer;
     if(buffer != "P3")
     {
-        cerr << "missing P3 header, or not an ASCII PPM \n";
+        cerr << "Missing P3 header, or not an ASCII PPM\n";
         return 1;
     }
 
@@ -787,7 +794,7 @@ int main()
 
     if(originalPixels.size() % 3 != 0 || originalPixels.size() != width * height * 3)
     {
-        cerr << "malformed pixel size \n";
+        cerr << "Malformed or mismatched pixel sizes\n";
         return 1;
     }
 
