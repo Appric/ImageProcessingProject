@@ -802,7 +802,7 @@ int main()
     vector<int> commands;
     queue<int> args;
 
-    while(input > 0 && input < 8)
+    while(input > 0 && input < 9)
     {
         cout << "What would you like to do to the image? \n";
         cout << "1. Blur Method 1\n";
@@ -862,6 +862,7 @@ int main()
         }
     }
 
+    cout << "Starting edits..." << endl;
     auto start = chrono::steady_clock::now();
     
     for(int i = 0; i < commands.size(); i++)
